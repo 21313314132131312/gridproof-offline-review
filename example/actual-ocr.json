@@ -1,0 +1,640 @@
+{
+  "code": 100,
+  "data": [
+    {
+      "text": "Code",
+      "score": 0.96858131,
+      "box": [
+        [
+          34,
+          42
+        ],
+        [
+          110,
+          42
+        ],
+        [
+          110,
+          67
+        ],
+        [
+          34,
+          67
+        ]
+      ],
+      "tsvSource": {
+        "line": 6,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "1",
+          "word_num": "1",
+          "left": "34",
+          "top": "42",
+          "width": "76",
+          "height": "25",
+          "conf": "96.858131",
+          "text": "Code"
+        }
+      }
+    },
+    {
+      "text": "Value",
+      "score": 0.96902992,
+      "box": [
+        [
+          216,
+          38
+        ],
+        [
+          298,
+          38
+        ],
+        [
+          298,
+          79
+        ],
+        [
+          216,
+          79
+        ]
+      ],
+      "tsvSource": {
+        "line": 7,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "1",
+          "word_num": "2",
+          "left": "216",
+          "top": "38",
+          "width": "82",
+          "height": "41",
+          "conf": "96.902992",
+          "text": "Value"
+        }
+      }
+    },
+    {
+      "text": "Remark",
+      "score": 0.96223946,
+      "box": [
+        [
+          401,
+          43
+        ],
+        [
+          520,
+          43
+        ],
+        [
+          520,
+          67
+        ],
+        [
+          401,
+          67
+        ]
+      ],
+      "tsvSource": {
+        "line": 8,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "1",
+          "word_num": "3",
+          "left": "401",
+          "top": "43",
+          "width": "119",
+          "height": "24",
+          "conf": "96.223946",
+          "text": "Remark"
+        }
+      }
+    },
+    {
+      "text": "ool",
+      "score": 0.65250137,
+      "box": [
+        [
+          37,
+          113
+        ],
+        [
+          91,
+          113
+        ],
+        [
+          91,
+          133
+        ],
+        [
+          37,
+          133
+        ]
+      ],
+      "tsvSource": {
+        "line": 10,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "2",
+          "word_num": "1",
+          "left": "37",
+          "top": "113",
+          "width": "54",
+          "height": "20",
+          "conf": "65.250137",
+          "text": "ool"
+        }
+      }
+    },
+    {
+      "text": "1,020.50",
+      "score": 0.86485809,
+      "box": [
+        [
+          223,
+          110
+        ],
+        [
+          347,
+          110
+        ],
+        [
+          347,
+          136
+        ],
+        [
+          223,
+          136
+        ]
+      ],
+      "tsvSource": {
+        "line": 11,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "2",
+          "word_num": "2",
+          "left": "223",
+          "top": "110",
+          "width": "124",
+          "height": "26",
+          "conf": "86.485809",
+          "text": "1,020.50"
+        }
+      }
+    },
+    {
+      "text": "_—_",
+      "score": 0.05382019,
+      "box": [
+        [
+          371,
+          106
+        ],
+        [
+          398,
+          106
+        ],
+        [
+          398,
+          145
+        ],
+        [
+          371,
+          145
+        ]
+      ],
+      "tsvSource": {
+        "line": 12,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "2",
+          "word_num": "3",
+          "left": "371",
+          "top": "106",
+          "width": "27",
+          "height": "39",
+          "conf": "5.382019",
+          "text": "_—_"
+        }
+      }
+    },
+    {
+      "text": "Light",
+      "score": 0.94706596,
+      "box": [
+        [
+          404,
+          110
+        ],
+        [
+          481,
+          110
+        ],
+        [
+          481,
+          140
+        ],
+        [
+          404,
+          140
+        ]
+      ],
+      "tsvSource": {
+        "line": 13,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "2",
+          "word_num": "4",
+          "left": "404",
+          "top": "110",
+          "width": "77",
+          "height": "30",
+          "conf": "94.706596",
+          "text": "Light"
+        }
+      }
+    },
+    {
+      "text": "print",
+      "score": 0.96509071,
+      "box": [
+        [
+          491,
+          112
+        ],
+        [
+          562,
+          112
+        ],
+        [
+          562,
+          139
+        ],
+        [
+          491,
+          139
+        ]
+      ],
+      "tsvSource": {
+        "line": 14,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "2",
+          "word_num": "5",
+          "left": "491",
+          "top": "112",
+          "width": "71",
+          "height": "27",
+          "conf": "96.509071",
+          "text": "print"
+        }
+      }
+    },
+    {
+      "text": "00019",
+      "score": 0.96460648,
+      "box": [
+        [
+          40,
+          178
+        ],
+        [
+          130,
+          178
+        ],
+        [
+          130,
+          201
+        ],
+        [
+          40,
+          201
+        ]
+      ],
+      "tsvSource": {
+        "line": 16,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "3",
+          "word_num": "1",
+          "left": "40",
+          "top": "178",
+          "width": "90",
+          "height": "23",
+          "conf": "96.460648",
+          "text": "00019"
+        }
+      }
+    },
+    {
+      "text": "=2+2",
+      "score": 0.9226722,
+      "box": [
+        [
+          224,
+          181
+        ],
+        [
+          290,
+          181
+        ],
+        [
+          290,
+          200
+        ],
+        [
+          224,
+          200
+        ]
+      ],
+      "tsvSource": {
+        "line": 17,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "3",
+          "word_num": "2",
+          "left": "224",
+          "top": "181",
+          "width": "66",
+          "height": "19",
+          "conf": "92.267220",
+          "text": "=2+2"
+        }
+      }
+    },
+    {
+      "text": "Tiny",
+      "score": 0.9381926,
+      "box": [
+        [
+          406,
+          186
+        ],
+        [
+          438,
+          186
+        ],
+        [
+          438,
+          201
+        ],
+        [
+          406,
+          201
+        ]
+      ],
+      "tsvSource": {
+        "line": 18,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "3",
+          "word_num": "3",
+          "left": "406",
+          "top": "186",
+          "width": "32",
+          "height": "15",
+          "conf": "93.819260",
+          "text": "Tiny"
+        }
+      }
+    },
+    {
+      "text": "tag",
+      "score": 0.9381926,
+      "box": [
+        [
+          444,
+          188
+        ],
+        [
+          468,
+          188
+        ],
+        [
+          468,
+          201
+        ],
+        [
+          444,
+          201
+        ]
+      ],
+      "tsvSource": {
+        "line": 19,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "1",
+          "line_num": "3",
+          "word_num": "4",
+          "left": "444",
+          "top": "188",
+          "width": "24",
+          "height": "13",
+          "conf": "93.819260",
+          "text": "tag"
+        }
+      }
+    },
+    {
+      "text": "B8",
+      "score": 0.60919167,
+      "box": [
+        [
+          36,
+          253
+        ],
+        [
+          70,
+          253
+        ],
+        [
+          70,
+          274
+        ],
+        [
+          36,
+          274
+        ]
+      ],
+      "tsvSource": {
+        "line": 22,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "2",
+          "line_num": "1",
+          "word_num": "1",
+          "left": "36",
+          "top": "253",
+          "width": "34",
+          "height": "21",
+          "conf": "60.919167",
+          "text": "B8"
+        }
+      }
+    },
+    {
+      "text": "-0.07",
+      "score": 0.92414474,
+      "box": [
+        [
+          217,
+          252
+        ],
+        [
+          289,
+          252
+        ],
+        [
+          289,
+          275
+        ],
+        [
+          217,
+          275
+        ]
+      ],
+      "tsvSource": {
+        "line": 23,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "2",
+          "line_num": "1",
+          "word_num": "2",
+          "left": "217",
+          "top": "252",
+          "width": "72",
+          "height": "23",
+          "conf": "92.414474",
+          "text": "-0.07"
+        }
+      }
+    },
+    {
+      "text": "000",
+      "score": 0.95471275,
+      "box": [
+        [
+          37,
+          327
+        ],
+        [
+          95,
+          327
+        ],
+        [
+          95,
+          350
+        ],
+        [
+          37,
+          350
+        ]
+      ],
+      "tsvSource": {
+        "line": 26,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "3",
+          "line_num": "1",
+          "word_num": "1",
+          "left": "37",
+          "top": "327",
+          "width": "58",
+          "height": "23",
+          "conf": "95.471275",
+          "text": "000"
+        }
+      }
+    },
+    {
+      "text": "007",
+      "score": 0.96385475,
+      "box": [
+        [
+          220,
+          327
+        ],
+        [
+          273,
+          327
+        ],
+        [
+          273,
+          350
+        ],
+        [
+          220,
+          350
+        ]
+      ],
+      "tsvSource": {
+        "line": 27,
+        "rawFields": {
+          "level": "5",
+          "page_num": "1",
+          "block_num": "1",
+          "par_num": "3",
+          "line_num": "1",
+          "word_num": "2",
+          "left": "220",
+          "top": "327",
+          "width": "53",
+          "height": "23",
+          "conf": "96.385475",
+          "text": "007"
+        }
+      }
+    }
+  ],
+  "adapter": {
+    "name": "Tesseract TSV -> Umi-shaped JSON; NOT Umi OCR",
+    "version": "0.2",
+    "rawTSVSha256": "4794e780e8c6880f95cf2c85c008b5abbe8fee79150b3a525e45932384c8d237",
+    "rawBytes": 1035,
+    "pageWidth": 758,
+    "pageHeight": 399,
+    "wordRows": 16,
+    "nonWordRows": 10,
+    "notes": "One level-5 row per token, exact text and raw fields, score=decimal confidence/100, rectangle from left/top/width/height; no end field invented."
+  }
+}

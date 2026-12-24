@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>格证 GridProof · OCR 表格人工复核</title>
+<style>
+:root{color-scheme:light;--ink:#132837;--muted:#526778;--accent:#006963;--line:#cddbdc;--pale:#f0f7f5;--warn:#9b5909;--bad:#a03237}
+*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.55}
+.top{color:white;background:linear-gradient(120deg,#163c45,#10534f);padding:30px max(18px,calc((100vw - 1150px)/2)) 28px}.brand{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.mark{border:1px solid #8fd0c2;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:25px;letter-spacing:-3px;font-weight:700}.top h1{font-size:31px;margin:0;line-height:1.2}.top p{margin:13px 0 0;color:#d7ebe8;max-width:830px}.pill{display:inline-block;font-weight:650;border-radius:40px;padding:3px 11px;background:#c5e4df;color:#134d47;font-size:12px}
+main{max-width:1200px;margin:auto;padding:20px 18px 56px;display:grid;gap:17px}.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #18364308;padding:22px;min-width:0}h2{font-size:19px;margin:0 0 5px}h3{margin:0;font-size:15px}.sub{color:var(--muted);font-size:13px;margin:0 0 13px}.number{color:var(--accent);font-weight:800;letter-spacing:1px;margin-right:8px}button,input,select,textarea{font:inherit}button{border:1px solid #afc4c3;background:#fff;border-radius:9px;color:var(--ink);padding:8px 12px;font-weight:650;cursor:pointer}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{cursor:not-allowed;opacity:.43}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #70bcb0;outline-offset:2px}input[type=text],textarea,select{display:block;width:100%;border:1px solid #bccecd;border-radius:7px;padding:8px;color:var(--ink);background:#fcfefd}textarea{resize:vertical;min-height:38px;font:13px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace}label span{display:block;margin-bottom:4px;font-weight:600;font-size:13px}label small{color:var(--muted)}.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:span 2}.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.tag{border:1px solid #bdb;background:var(--pale);padding:3px 9px;border-radius:20px;color:var(--accent);font-size:12px}.alert{border-left:4px solid #b98a42;background:#fff7e7;padding:9px 13px;border-radius:5px;margin:12px 0 0;color:#755016;font-size:13px}.error{color:var(--bad);font-weight:650;white-space:pre-wrap;overflow-wrap:anywhere}.ok{color:var(--accent);font-weight:650}.muted{color:var(--muted)}.tiny{font-size:12px}.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.metric{border:1px solid #d5e4e1;background:#f7faf9;border-radius:10px;padding:12px;min-width:0}.metric strong{font-size:26px;font-variant-numeric:tabular-nums;display:block;color:var(--ink)}.metric span{font-size:12px;color:var(--muted)}.sketch{background:#f7faf9;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:hidden}.sketch svg{width:100%;max-height:350px;min-height:60px;display:block;overflow:hidden}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;background:#45a18d}.dot.flag{background:#c47724}.ledger{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:10px}.ledger table{border-collapse:collapse;width:100%;min-width:880px;table-layout:fixed}.ledger th,.ledger td{padding:11px 10px;border-bottom:1px solid #dce6e5;text-align:left;vertical-align:top;word-break:break-word}.ledger th{background:#e8f0ee;color:#315450;font-size:12px;position:sticky;top:0;z-index:1}.ledger td{font-size:13px}.ledger tr.flagged{background:#fffaf1}.ledger .chip{display:inline-block;margin:2px 2px 2px 0;background:#fff0d5;color:#88520f;border-radius:5px;padding:2px 5px;font-size:11px}.mono{font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}.decision .bar{margin:5px 0 0}.decision textarea{min-height:34px;margin-top:5px}.decision button{font-size:12px;padding:5px 8px}.cellScroll{overflow:auto;margin-top:14px}.cellGrid{display:grid;gap:9px}.cell{border:1px solid #cddbdc;border-top:4px solid #7aa5a2;border-radius:9px;padding:11px;background:#f9fbfa;min-width:0}.cell.warning{border-top-color:#b87b2b}.cell.confirmed{border-top-color:var(--accent);background:#f1faf4}.cellHead{display:flex;justify-content:space-between;gap:5px;align-items:baseline}.cellInfo{font-size:12px;min-height:31px;margin:6px 0 7px;overflow-wrap:anywhere}.cell textarea{margin:4px 0 8px}.check{display:flex;align-items:flex-start;gap:8px;font-size:13px}.check input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}.status{margin:5px 0 0;font-size:12px;min-height:18px;white-space:pre-wrap;overflow-wrap:anywhere}.exportArea{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.exportArea .check{max-width:740px}.sourcePanel{border-top:1px solid var(--line);margin-top:17px;padding-top:14px}.sourcePanel input[type=file]{max-width:100%}.inspectControls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:6px}.inspectControls>label{flex:1;min-width:165px}.inspectControls .check{align-items:center}.cellHead button{padding:4px 8px;font-size:12px}.ledger td button.locate{display:block;margin-top:5px;padding:4px 6px;font-size:11px}.short{max-width:720px}footer{color:var(--muted);font-size:12px;text-align:center}.hidden{display:none}.sr-only{position:absolute;clip:rect(0,0,0,0)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:15px}.metric-grid{grid-template-columns:1fr 1fr}.top h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="mark" aria-hidden="true">⊞</div><h1>格证 <span style="font-weight:400">GridProof</span></h1><span class="pill">v0.2 · 离线原型 / Offline POC</span></div>
+ <p>不是 OCR 引擎。把已有的文字框映射到你指定的表格，再由你逐项确认。<br>Not an OCR engine. Map existing OCR boxes to your grid, then verify each cell manually.</p>
+</header>
+<main>
+ <section class="panel" aria-labelledby="inputHead">
+  <h2 id="inputHead"><span class="number">01</span>输入与坐标 / Input &amp; geometry</h2>
+  <p class="sub">仅接受 Umi-OCR 图片接口 code=100、data 为字典数组的 JSON。粘贴数据；不要使用纯文本或 PDF 接口结果。 / Paste successful Umi-OCR image dictionary JSON, not text-only or PDF responses.</p>
+  <p class="alert">隐私提示：只使用虚构或已获授权并脱敏的资料，避免粘贴个人、客户或其他机密数据。导出含完整原始 OCR JSON、文字、备注和修改结果；保存至获授权位置，分享前检查与脱敏，勿上传到公开 Issue。 / Privacy: use fictional or authorized de-identified data only. Exports include complete original OCR JSON, text, notes and edits. Save only in an authorized location, check and redact before sharing, and never attach private exports to public issues.</p>
+  <div class="layout">
+   <div><label for="raw"><span>原始 JSON / Raw JSON</span></label><textarea id="raw" rows="12" spellcheck="false" maxlength="2000000" placeholder='{"code":100,"data":[...]}'></textarea></div>
+   <div>
+    <div class="input-grid">
+     <label><span>源图宽 (px) / Width</span><input type="text" id="width" inputmode="numeric"></label>
+     <label><span>源图高 (px) / Height</span><input type="text" id="height" inputmode="numeric"></label>
+     <label class="wide"><span>行边界 Y（从上到下） / Row edges</span><input type="text" id="rows" placeholder="0,55,110,174"></label>
+     <label class="wide"><span>列边界 X（从左到右） / Column edges</span><input type="text" id="cols" placeholder="0,140,280,420"></label>
+     <label class="wide"><span>低置信度阈值 / Low score threshold (0–1)</span><input type="text" id="threshold" inputmode="decimal" value="0.85"></label>
+    </div>
+    <p class="sub" style="margin-top:11px">坐标必须与 OCR 实际使用的图像坐标系一致。边界严格递增、逗号分隔。最大 250 个文字框、300 个格。 / Match the OCR coordinate system. Increasing comma-separated edges; up to 250 tokens and 300 cells.</p>
+    <div class="bar"><button id="sample" type="button">加载虚构样例 / Sample</button><button id="analyze" type="button" class="primary">分析 / Analyze</button><span id="mode" class="pill">虚构样例 / Fictional</span></div>
+   </div>
+  </div>
+  <div class="sourcePanel">
+   <label for="sourceMode"><span>源图核对方式 / Source comparison mode (required)</span></label>
+   <select id="sourceMode"><option value="">请选择 / Choose</option><option value="local_preview">本地 PNG/JPEG 预览 / Local PNG/JPEG preview</option><option value="external_compare">在外部打开原图 / External source comparison (no image loaded)</option></select>
+   <div class="bar"><label for="imageFile"><span>选取本地原图 / Select local source image (optional)</span><input id="imageFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"></label><button id="clearImage" type="button">清除图片 / Clear image</button></div>
+   <p class="sub">仅静态 PNG / JPEG，≤ 8 MiB、每边 ≤ 8192 像素并且 ≤ 1600 万像素。拒绝 SVG、动画 PNG 和带可能旋转的元数据图片；尺寸须与 OCR 完全一致。 / Static PNG or JPEG only, ≤ 8 MiB, ≤ 8192 px per side, ≤ 16M pixels. No SVG, animated PNG or rotation-related metadata; dimensions must exactly match OCR.</p>
+   <p id="imageStatus" class="status" role="status" aria-live="polite"></p>
+   <label class="check"><input id="sourceGate" type="checkbox" disabled><span id="sourceGateText">请先选择核对方式和分析。 / Choose the comparison mode and analyze first.</span></label>
+   <p id="sourceStatus" class="status" role="status" aria-live="polite"></p>
+  </div>
+  <p class="alert">重新分析、更换/清除图片、核对方式或编辑输入会清除旧复核及源图确认。建议先保存结果。 / Analysis, image replacement/removal, comparison mode or input changes clear prior review and source attestation; save first.</p>
+  <p id="inputStatus" class="status" role="status" aria-live="polite"></p>
+ </section>
+ <section class="panel" aria-label="分析概览 / Analysis overview">
+  <h2><span class="number">02</span>布局概览 / Inspect geometry</h2>
+  <p class="sub">已加载且与配置尺寸一致的本地图像会显示在坐标层下方；否则仅示意图。尺寸相同不代表是 OCR 的同一原图。高置信度也可能识错字符，必须对照原图逐格检查。图外内容仍在下方审计表。 / A valid local image appears under exact coordinates; otherwise sketch only. Matching dimensions do not prove source identity. High-confidence OCR can still be wrong. Compare every cell against the real image; off-page tokens stay in the ledger.</p>
+  <div class="metric-grid">
+   <div class="metric"><strong id="totalTokens">0</strong><span>源文字框 / Source tokens</span></div>
+   <div class="metric"><strong id="pendingTokens">0</strong><span>待处理 / Pending tokens</span></div>
+   <div class="metric"><strong id="totalCells">0</strong><span>单元格 / Cells</span></div>
+   <div class="metric"><strong id="reviewedCells">0</strong><span>已复核 / Reviewed cells</span></div>
+  </div>
+  <div id="sketchCard" class="sketch" style="margin-top:12px">
+    <div class="inspectControls"><label for="focusTarget"><span>定位 / Select location</span><select id="focusTarget"><option value="">整页 / Entire page</option></select></label><label for="focusZoom"><span>缩放 / Zoom</span><select id="focusZoom"><option value="page">整页 / Fit page</option><option value="selected">选中区域 / Zoom to selection</option></select></label><label class="check"><input id="showOverlay" type="checkbox" checked><span>显示表格与 OCR 框 / Show grid and OCR boxes</span></label></div>
+    <p id="sketchStatus" class="status" role="status" aria-live="polite"></p><svg id="sketch" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OCR coordinates and source image when loaded" viewBox="0 0 420 174"></svg><div class="legend"><span><i class="dot"></i>仅定位清晰，不代表识字正确 / Clear geometry, not verified text</span><span><i class="dot flag"></i>需复核 / Flagged token</span><span>T = 文字框 / Token · R = 行 / Row · C = 列 / Column</span></div></div>
+ </section>
+ <section class="panel">
+  <h2><span class="number">03</span>文字框审计 / Token ledger</h2>
+  <p class="sub">每个原始文字框（包括重复、图外和跨格）都保留。带标记的框不会自动分配；从下拉框选择一个目标格或排除，写明原因并应用。修改决策会重置全部单元格复核。 / Every token stays in the audit; resolve flags explicitly. Applying a change resets cell reviews.</p>
+  <div class="ledger"><table><colgroup><col style="width:8%"><col style="width:23%"><col style="width:23%"><col style="width:18%"><col style="width:28%"></colgroup><thead><tr><th>ID / 分数 Score</th><th>原文 / Original text (JSON)</th><th>坐标 / Box &amp; candidate</th><th>标记 / Flags</th><th>分配 / Decision</th></tr></thead><tbody id="tokenBody"></tbody></table></div>
+  <p id="tokenStatus" class="status" role="status" aria-live="polite"></p>
+ </section>
+ <section class="panel">
+  <h2><span class="number">04</span>逐格复核 / Review each cell</h2>
+  <p class="sub">仅一个已分配文字框时，建议值为原文；空格建议为空但必须复核；多个框不作拼接。填写合法 JSON 字符串（含双引号，例如 "0007" 或 "第一行\n第二行"），再逐格确认。任何补录、改字或多框组合都需说明。 / One token → literal suggestion; no inferred merge. Enter a quoted JSON string, then confirm each cell. Changes or multi-token edits require a note.</p>
+  <p id="cellStatus" class="status" role="status"></p>
+  <div class="cellScroll"><div class="cellGrid" id="cells"></div></div>
+ </section>
+ <section class="panel">
+  <h2><span class="number">05</span>确认与保存 / Confirm &amp; save</h2>
+  <p class="alert">隐私提示：只使用虚构或已获授权并脱敏的资料，避免粘贴个人、客户或其他机密数据。导出含完整原始 OCR JSON、文字、备注和修改结果；保存至获授权位置，分享前检查与脱敏，勿上传到公开 Issue。 / Privacy: use fictional or authorized de-identified data only. Exports include complete original OCR JSON, text, notes and edits. Save only in an authorized location, check and redact before sharing, and never attach private exports to public issues.</p>
+  <div class="exportArea"><label class="check"><input id="finalGate" type="checkbox" disabled><span>我已通过所选核对方式对照 OCR 实际原图核对每个单元格及文字框处理结果（包括无标记高分文字），确认没有未处理条目。 / I compared the actual OCR source via the chosen mode with every cell and token decision (including unflagged high-score text) and confirm no unresolved items remain.</span></label><button id="download" class="primary" type="button" disabled>保存复核 JSON / Save reviewed JSON</button></div>
+  <p class="alert">JSON 导出保留核对方式和所选图片尺寸、格式、字节数与可用时的 SHA-256（不是身份鉴定），不会包含所选文件名或图像字节。保留原始输入、各决策、备注和逐格字符串。为保留前导零、换行及公式样式文本，不直接导出 CSV/Excel；不要把不可信字段直接当作电子表格公式。 / Source mode and selected image metadata/hash if available, no selected filename or image bytes. Exact strings and provenance in JSON only; no CSV/Excel coercion. Treat all values as text.</p>
+  <p id="exportStatus" class="status" role="status" aria-live="polite"></p>
+ </section>
+ <footer>单文件、本地运行。不联网、不上传，应用不持久化输入（浏览器仍可能记录下载或历史）。 / One local file. No network, uploads, or persistent app storage; browser history/downloads may still persist. <br>独立实验原型，不隶属 Umi-OCR。 / Independent experimental companion, not affiliated with Umi-OCR.</footer>
+</main>
+<script>/* 格证 GridProof v0.2 — original offline review logic. No external dependencies. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.GridProof = api;
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  "use strict";
+  const LIMIT = Object.freeze({raw: 2_000_000, tokens: 250, cells: 300, edgeCount: 31, coordinate: 1_000_000, text: 10_000, totalText: 200_000, note: 5000, imageBytes: 8*1024*1024, imageSide: 8192, imagePixels: 16_000_000});
+  const fail = (code, detail = "") => { const e = new Error(code + (detail ? ": " + detail : "")); e.code = code; e.detail = detail; throw e; };
+  const own = (o, key) => Object.prototype.hasOwnProperty.call(o, key);
+  const obj = o => o !== null && typeof o === "object" && !Array.isArray(o);
+  const finite = n => typeof n === "number" && Number.isFinite(n);
+  const freeze = o => {
+    if (o && typeof o === "object" && !Object.isFrozen(o)) {
+      for (const key of Object.keys(o)) freeze(o[key]);
+      Object.freeze(o);
+    }
+    return o;
+  };
+  // JSON.parse checks syntax; this bounded scan also refuses duplicate keys, including escaped equivalents.
+  function strictJson(raw) {
+    if (typeof raw !== "string" || raw.length > LIMIT.raw) fail("RAW_LIMIT");
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch { fail("BAD_JSON"); }
+    let i = 0;
+    const ws = () => { while (i < raw.length && /[ \t\r\n]/.test(raw[i])) i++; };
+    function string() {
+      const start = i++;
+      while (i < raw.length) {
+        if (raw[i] === "\\") { i += 2; continue; }
+        if (raw[i++] === '"') break;
+      }
+      return JSON.parse(raw.slice(start, i));
+    }
+    function value(depth) {
+      if (depth > 50) fail("JSON_DEPTH");
+      ws();
+      if (raw[i] === "{") {
+        i++; ws(); const seen = new Set();
+        if (raw[i] === "}") { i++; return; }
+        for (;;) {
+          ws(); const k = string();
+          if (seen.has(k)) fail("DUPLICATE_KEY", k.slice(0, 60));
+          seen.add(k); ws(); i++; value(depth + 1); ws();
+          if (raw[i++] === "}") return;
+        }
+      } else if (raw[i] === "[") {
+        i++; ws(); if (raw[i] === "]") { i++; return; }
+        for (;;) { value(depth + 1); ws(); if (raw[i++] === "]") return; }
+      } else if (raw[i] === '"') { string(); }
+      else { while (i < raw.length && !/[\s,}\]]/.test(raw[i])) i++; }
+    }
+    value(0); return parsed;
+  }
+  function parseNumber(value, label) {
+    if (typeof value !== "string" || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim())) fail("BAD_NUMBER", label);
+    const n = Number(value.trim());
+    if (!finite(n)) fail("BAD_NUMBER", label);
+    return n;
+  }
+  function parseEdges(s, label) {
+    if (typeof s !== "string" || s.length > 2000) fail("BAD_EDGES", label);
+    const parts = s.split(/[,，]/);
+    if (parts.length < 2 || parts.length > LIMIT.edgeCount) fail("BAD_EDGES", label);
+    return parts.map(v => parseNumber(v, label));
+  }
+  function validateConfig(cfg) {
+    if (!obj(cfg)) fail("BAD_CONFIG");
+    const {width, height, rows, cols, threshold} = cfg;
+    if (!Number.isInteger(width) || width < 1 || width > LIMIT.coordinate ||
+        !Number.isInteger(height) || height < 1 || height > LIMIT.coordinate) fail("BAD_IMAGE_SIZE");
+    if (!finite(threshold) || threshold < 0 || threshold > 1) fail("BAD_THRESHOLD");
+    const edges = (a, max, label) => {
+      if (!Array.isArray(a) || a.length < 2 || a.length > LIMIT.edgeCount ||
+          a.some((v, i) => !finite(v) || v < 0 || v > max || (i > 0 && v <= a[i-1]))) fail("BAD_EDGES", label);
+      return [...a];
+    };
+    const r = edges(rows, height, "rows"), c = edges(cols, width, "cols");
+    if ((r.length - 1) * (c.length - 1) > LIMIT.cells) fail("CELL_LIMIT");
+    return freeze({width,height,rows:r,cols:c,threshold});
+  }
+  const cellId = (r,c) => "R" + (r+1) + "C" + (c+1);
+  function locate(edges, lo, hi) {
+    for (let i = 0; i+1 < edges.length; i++) if (lo >= edges[i] && hi <= edges[i+1]) return i;
+    return -1;
+  }
+  const bounds = box => {
+    const x = box.map(p=>p[0]), y=box.map(p=>p[1]);
+    return {left:Math.min(...x),top:Math.min(...y),right:Math.max(...x),bottom:Math.max(...y)};
+  };
+  // Exact expected corner order: top-left, top-right, bottom-right, bottom-left.
+  function rect(box, b) {
+    return b.left < b.right && b.top < b.bottom && [
+      [b.left,b.top],[b.right,b.top],[b.right,b.bottom],[b.left,b.bottom]
+    ].every((p,i)=>p[0]===box[i][0]&&p[1]===box[i][1]);
+  }
+  const overlap = (a,b) => Math.max(a.left,b.left)<Math.min(a.right,b.right) && Math.max(a.top,b.top)<Math.min(a.bottom,b.bottom);
+  function analyze(raw, cfg) {
+    const config = validateConfig(cfg), parsed = strictJson(raw);
+    if (!obj(parsed) || parsed.code !== 100 || !Array.isArray(parsed.data)) fail("NOT_UMI_DICT_100");
+    if (!parsed.data.length || parsed.data.length > LIMIT.tokens) fail("TOKEN_LIMIT");
+    const {width,height,rows,cols,threshold} = config;
+    const cells = [];
+    for(let r=0;r<rows.length-1;r++) for(let c=0;c<cols.length-1;c++)
+      cells.push({id:cellId(r,c),row:r+1,col:c+1,box:[cols[c],rows[r],cols[c+1],rows[r+1]]});
+    let textTotal = 0;
+    const tokens = parsed.data.map((original,i) => {
+      const id = "T" + (i+1);
+      if (!obj(original) || !own(original,"text") || typeof original.text!=="string" ||
+          original.text.length > LIMIT.text || !own(original,"score") || !finite(original.score) ||
+          original.score<0 || original.score>1 || !own(original,"box") || !Array.isArray(original.box) ||
+          original.box.length!==4 ||
+          original.box.some(p=>!Array.isArray(p)||p.length!==2||p.some(n=>!finite(n)||Math.abs(n)>LIMIT.coordinate)) ||
+          (own(original,"end") && typeof original.end!=="string")) fail("BAD_TOKEN", id);
+      textTotal += original.text.length;
+      if (textTotal > LIMIT.totalText) fail("TEXT_LIMIT");
+      const b = bounds(original.box), flags = [];
+      if (!rect(original.box,b)) flags.push("NON_RECTANGLE");
+      if (b.left<0 || b.top<0 || b.right>width || b.bottom>height) flags.push("OUTSIDE_IMAGE");
+      if (b.left<cols[0] || b.top<rows[0] || b.right>cols.at(-1) || b.bottom>rows.at(-1)) flags.push("OUTSIDE_GRID");
+      const r = locate(rows,b.top,b.bottom), c = locate(cols,b.left,b.right);
+      if (rows.slice(1,-1).some(v=>b.top<v&&v<b.bottom)||cols.slice(1,-1).some(v=>b.left<v&&v<b.right)) flags.push("CROSS_BOUNDARY");
+      if (original.score < threshold) flags.push("LOW_SCORE");
+      if (!original.text.trim()) flags.push("EMPTY_TEXT");
+      const candidate = r>=0 && c>=0 && !flags.some(f=>["NON_RECTANGLE","OUTSIDE_IMAGE","OUTSIDE_GRID","CROSS_BOUNDARY"].includes(f)) ? cellId(r,c) : null;
+      return {id,sourceIndex:i,original,bounds:b,candidate,flags};
+    });
+    const mark = (t,f)=>{if(!t.flags.includes(f))t.flags.push(f);};
+    for(let i=0;i<tokens.length;i++) for(let j=i+1;j<tokens.length;j++) {
+      const a=tokens[i],b=tokens[j];
+      if(a.original.text===b.original.text && a.original.box.every((p,k)=>p.every((n,j)=>n===b.original.box[k][j]))) {mark(a,"EXACT_DUPLICATE");mark(b,"EXACT_DUPLICATE");}
+      if(overlap(a.bounds,b.bounds)){mark(a,"BOX_OVERLAP");mark(b,"BOX_OVERLAP");}
+      if(a.candidate && a.candidate===b.candidate){mark(a,"MULTIPLE_IN_CELL");mark(b,"MULTIPLE_IN_CELL");}
+    }
+    return freeze({rawInput:raw,config,tokens,cells});
+  }
+  const initDecisions = model=>model.tokens.map(t=>t.flags.length===0 && t.candidate ?
+    {mode:"auto",cell:t.candidate,reason:""} : {mode:"pending",cell:null,reason:""});
+  function normalizeDecision(model, i, decision) {
+    const t=model.tokens[i];
+    if(!t||!obj(decision)) fail("BAD_DECISION",t?.id);
+    const {mode}=decision, reason=decision.reason===undefined?"":decision.reason;
+    if(typeof reason!=="string" || reason.length>LIMIT.note) fail("BAD_NOTE",t.id);
+    if(mode==="pending") return {mode,cell:null,reason:""};
+    if(mode==="auto" && !t.flags.length && t.candidate && decision.cell===t.candidate) return {mode,cell:t.candidate,reason:""};
+    if((mode==="assign"||mode==="exclude") && !reason.trim()) fail("REASON_REQUIRED",t.id);
+    if(mode==="assign" && model.cells.some(c=>c.id===decision.cell)) return {mode,cell:decision.cell,reason};
+    if(mode==="exclude") return {mode,cell:null,reason};
+    fail("BAD_DECISION",t.id);
+  }
+  function cellState(model, decisions) {
+    if(!Array.isArray(decisions)||decisions.length!==model.tokens.length) fail("BAD_DECISIONS");
+    const normalized=decisions.map((d,i)=>normalizeDecision(model,i,d));
+    const cells=model.cells.map(c=>{
+      const tokens=model.tokens.filter((t,i)=>normalized[i].cell===c.id);
+      const flags=tokens.length===0?["MISSING"]:tokens.length>1?["MULTIPLE"]:tokens[0].flags.length?["FLAGGED_TOKEN"]:[];
+      // Never concatenate multiple OCR tokens or infer a missing value.
+      const suggested=tokens.length===0?"":tokens.length===1?tokens[0].original.text:null;
+      return {...c,tokenIds:tokens.map(t=>t.id),flags,suggested};
+    });
+    return {normalized,cells,pending:normalized.filter(d=>d.mode==="pending").length};
+  }
+  function reviewCell(cell, review) {
+    if(!obj(review)||review.confirmed!==true) fail("CELL_CONFIRM",cell.id);
+    if(typeof review.jsonText!=="string" || review.jsonText.length>LIMIT.text*6+2) fail("BAD_CELL_TEXT",cell.id);
+    let text; try {text=JSON.parse(review.jsonText);} catch {fail("BAD_CELL_TEXT",cell.id);}
+    if(typeof text!=="string"||text.length>LIMIT.text) fail("BAD_CELL_TEXT",cell.id);
+    const note=review.note===undefined?"":review.note;
+    if(typeof note!=="string"||note.length>LIMIT.note) fail("BAD_NOTE",cell.id);
+    const edited=cell.suggested===null||text!==cell.suggested;
+    if(edited&&!note.trim()) fail("CELL_NOTE_REQUIRED",cell.id);
+    return {id:cell.id,row:cell.row,col:cell.col,box:cell.box,tokenIds:cell.tokenIds,flags:cell.flags,
+      suggested:cell.suggested,text,edited,reviewNote:note,confirmed:true};
+  }
+  function validateImageSize(width,height) {
+    if (!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>LIMIT.imageSide||height>LIMIT.imageSide||width*height>LIMIT.imagePixels) fail("PREVIEW_DIM_LIMIT");
+  }
+  // The selected file fingerprint identifies bytes, not the relation to the OCR.
+  // This separately records the human's assertion, not a machine truth claim.
+  function validateComparison(model, comparison) {
+    if(!obj(comparison)||comparison.attested!==true) fail("SOURCE_CONFIRM");
+    if(comparison.mode==="external_compare") return {mode:"external_compare",humanAttested:true,image:null};
+    if(comparison.mode!=="local_preview"||!obj(comparison.image)) fail("SOURCE_CONFIRM");
+    const {format,width,height,byteLength,sha256,hashStatus}=comparison.image;
+    validateImageSize(width,height);
+    if(width!==model.config.width||height!==model.config.height) fail("IMAGE_MISMATCH");
+    if(!["png","jpeg"].includes(format)||!Number.isInteger(byteLength)||byteLength<1||byteLength>LIMIT.imageBytes||
+       !((hashStatus==="computed"&&typeof sha256==="string"&&/^[0-9a-f]{64}$/.test(sha256))||(hashStatus==="unavailable"&&sha256===null))) fail("BAD_IMAGE_META");
+    return {mode:"local_preview",humanAttested:true,image:{format,width,height,byteLength,sha256,hashStatus}};
+  }
+  function exportReview(model, decisions, reviews, gate, comparison) {
+    if(gate!==true)fail("FINAL_CONFIRM");
+    const state=cellState(model,decisions);
+    if(state.pending)fail("TOKENS_PENDING");
+    if(!obj(reviews))fail("BAD_REVIEWS");
+    const cells=state.cells.map(c=>reviewCell(c,own(reviews,c.id)?reviews[c.id]:null));
+    const verifiedComparison=validateComparison(model,comparison);
+    return {
+      schema:"gridproof-reviewed-v0.2",
+      status:"human_review_confirmed",
+      source:{format:"umi-ocr-image-dict-code-100",rawInput:model.rawInput,config:model.config,
+        tokenCount:model.tokens.length,comparison:verifiedComparison,notes:"Coordinate-based suggestions only. No OCR or inferred values. Original end fields retained; not concatenated."},
+      tokens:model.tokens.map((t,i)=>({id:t.id,sourceIndex:t.sourceIndex,original:t.original,bounds:t.bounds,candidate:t.candidate,flags:t.flags,decision:state.normalized[i]})),
+      cells,
+      table: Array.from({length:model.config.rows.length-1},(_,r)=>cells.filter(c=>c.row===r+1).map(c=>c.text))
+    };
+  }
+  return Object.freeze({LIMIT,strictJson,parseNumber,parseEdges,validateConfig,analyze,initDecisions,normalizeDecision,cellState,reviewCell,validateImageSize,validateComparison,exportReview});
+});
+
+/* GridProof v0.2 local raster preflight. No raster/parser library, network or storage. */
+(function(root,factory){
+  if(typeof module==="object"&&module.exports)module.exports=factory(require("./core.js"));
+  else root.GridProofImage=factory(root.GridProof);
+})(typeof globalThis==="object"?globalThis:this,function(G){
+"use strict";
+const fail=code=>{const e=new Error(code);e.code=code;throw e;};
+function png(bytes,d){
+  if(bytes.length<45)fail("BAD_IMAGE");
+  let pos=8,width,height,seenData=false,seenHeader=false;
+  while(pos+12<=bytes.length){
+    const n=d.getUint32(pos), kind=String.fromCharCode(...bytes.subarray(pos+4,pos+8)),end=pos+12+n;
+    if(end>bytes.length)fail("BAD_IMAGE");
+    if(!seenHeader&&kind!=="IHDR")fail("BAD_IMAGE");
+    if(kind==="IHDR"){
+      if(seenHeader||n!==13)fail("BAD_IMAGE"); seenHeader=true;
+      width=d.getUint32(pos+8);height=d.getUint32(pos+12);G.validateImageSize(width,height);
+    }
+    if(["acTL","fcTL","fdAT","eXIf"].includes(kind))fail("IMAGE_TRANSFORM");
+    if(kind==="IDAT")seenData=true;
+    if(kind==="IEND"){
+      if(n!==0||!seenData||end!==bytes.length)fail("BAD_IMAGE");
+      return {format:"png",width,height};
+    }
+    pos=end;
+  }
+  fail("BAD_IMAGE");
+}
+function jpeg(bytes,d){
+  let pos=2,scan=false,seenScan=false,width,height;
+  const sofMarkers=[0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf];
+  while(pos<bytes.length){
+    if(scan){
+      pos=bytes.indexOf(0xff,pos);
+      if(pos<0)fail("BAD_IMAGE");
+    }else if(bytes[pos]!==0xff)fail("BAD_IMAGE");
+    while(bytes[pos]===0xff)pos++;
+    if(pos>=bytes.length)fail("BAD_IMAGE");
+    const marker=bytes[pos++];
+    if(scan&&(marker===0x00||(marker>=0xd0&&marker<=0xd7)))continue;
+    scan=false;
+    if(marker===0xd9){
+      if(!seenScan||width===undefined||pos!==bytes.length)fail("BAD_IMAGE");
+      return {format:"jpeg",width,height};
+    }
+    if(marker===0x00||marker===0xd8||marker===0x01||(marker>=0xd0&&marker<=0xd7)||pos+2>bytes.length)fail("BAD_IMAGE");
+    const n=d.getUint16(pos),end=pos+n;
+    if(n<2||end>bytes.length)fail("BAD_IMAGE");
+    // APP1 may carry EXIF/XMP orientation. Reject it rather than risk an
+    // auto-rotated/density-adjusted preview that disagrees with OCR coordinates.
+    if(marker===0xe1||marker===0xdc)fail("IMAGE_TRANSFORM");
+    if(sofMarkers.includes(marker)){
+      if(width!==undefined||![0xc0,0xc1,0xc2].includes(marker)||n<8)fail("BAD_IMAGE");
+      height=d.getUint16(pos+3);width=d.getUint16(pos+5);G.validateImageSize(width,height);
+    }
+    if(marker===0xda){
+      if(width===undefined)fail("BAD_IMAGE");
+      seenScan=true;scan=true;
+    }
+    pos=end;
+  }
+  fail("BAD_IMAGE");
+}
+function preflight(buffer,declaredType=""){
+  const bytes=new Uint8Array(buffer);
+  if(bytes.byteLength<1||bytes.byteLength>G.LIMIT.imageBytes)fail("IMAGE_FILE_LIMIT");
+  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let detail;
+  if([137,80,78,71,13,10,26,10].every((n,i)=>bytes[i]===n))detail=png(bytes,d);
+  else if(bytes[0]===255&&bytes[1]===216)detail=jpeg(bytes,d);
+  else fail("IMAGE_FORMAT");
+  const mime=detail.format==="png"?"image/png":"image/jpeg";
+  if(declaredType&&declaredType!==mime)fail("IMAGE_FORMAT");
+  return {...detail,byteLength:bytes.byteLength,mime};
+}
+return Object.freeze({preflight});
+});
+</script>
+<script>
+const SAMPLE_RAW="{\n  \"code\": 100,\n  \"data\": [\n    {\"text\":\"品号\",\"score\":0.99,\"box\":[[20,12],[74,12],[74,38],[20,38]],\"end\":\"\\n\"},\n    {\"text\":\"数量\",\"score\":0.99,\"box\":[[170,12],[231,12],[231,38],[170,38]]},\n    {\"text\":\"备注\",\"score\":0.99,\"box\":[[302,12],[362,12],[362,38],[302,38]]},\n    {\"text\":\"0007\",\"score\":0.98,\"box\":[[21,64],[78,64],[78,85],[21,85]]},\n    {\"text\":\"12\",\"score\":0.62,\"box\":[[169,63],[203,63],[203,85],[169,85]]},\n    {\"text\":\"跨栏\",\"score\":0.91,\"box\":[[250,70],[298,70],[298,92],[250,92]]},\n    {\"text\":\"A-08\",\"score\":0.99,\"box\":[[20,122],[73,122],[73,143],[20,143]]},\n    {\"text\":\"8\",\"score\":0.95,\"box\":[[171,121],[190,121],[190,145],[171,145]]},\n    {\"text\":\"8\",\"score\":0.96,\"box\":[[171,121],[190,121],[190,145],[171,145]]},\n    {\"text\":\"=示例\",\"score\":0.99,\"box\":[[303,122],[366,122],[366,145],[303,145]]}\n  ],\n  \"time\": 0.1,\n  \"timestamp\": 0\n}\n";
+const SAMPLE_CONFIG={"width":420,"height":174,"rows":[0,55,110,174],"cols":[0,140,280,420],"threshold":0.85};
+(function(){
+"use strict";
+const G=globalThis.GridProof, I=globalThis.GridProofImage,$=id=>document.getElementById(id);
+const fields=["raw","width","height","rows","cols","threshold"];
+let model=null,decisions=[],reviews={},dirty=new Set(),isSample=true;
+let imageEpoch=0,imageUrl=null,imageMeta=null,pendingDecode=null,sourceAttestation=null;
+const nope=code=>{const e=new Error(code);e.code=code;throw e;};
+const flagText={NON_RECTANGLE:"非标准矩形 / Non-rectangular",OUTSIDE_IMAGE:"图像外 / Outside image",OUTSIDE_GRID:"表格外 / Outside grid",CROSS_BOUNDARY:"跨边界 / Crossed edge",LOW_SCORE:"低置信度 / Low score",EMPTY_TEXT:"空白文本 / Blank text",EXACT_DUPLICATE:"重复 / Duplicate",BOX_OVERLAP:"框重叠 / Box overlap",MULTIPLE_IN_CELL:"同格多框 / Multiple candidates",MISSING:"没有已分配框 / No assigned OCR",MULTIPLE:"多框同格 / Multiple tokens",FLAGGED_TOKEN:"含标记文字框 / Flagged source"};
+const errors={SOURCE_CONFIRM:"请先确认核对的是 OCR 实际原图 / Confirm the actual OCR source first",IMAGE_REQUIRED:"请先选取并成功读取原图 / Load a valid source image first",IMAGE_MISMATCH:"图片像素尺寸与 OCR 配置不一致 / Image dimensions do not match OCR configuration",PREVIEW_DIM_LIMIT:"图片尺寸超过预览上限 / Image dimensions exceed preview limit",IMAGE_FILE_LIMIT:"图像文件须为 1 字节至 8 MiB / Image must be 1 byte–8 MiB",IMAGE_FORMAT:"仅接受签名及类型一致的 PNG/JPEG / Only matching PNG/JPEG raster format is allowed",IMAGE_TRANSFORM:"拒绝动画或可能自动旋转的元数据；请使用 OCR 实际处理的无旋转静态图片 / Animation or orientation metadata rejected; use the actual static, unrotated OCR input",BAD_IMAGE:"图像容器不完整、无效或无法读取 / Invalid or unreadable image container",IMAGE_DECODE:"浏览器无法解码该图片或解码尺寸已变换 / Image decode failed or decoded dimensions differ",BAD_IMAGE_META:"图片元数据无效 / Invalid image metadata",INPUT_CHANGED:"输入已变更，请重新分析 / Inputs changed; analyze again",RAW_LIMIT:"输入太长 / Input too long",BAD_JSON:"JSON 语法错误 / Invalid JSON",JSON_DEPTH:"JSON 嵌套过深 / Excess JSON depth",DUPLICATE_KEY:"重复 JSON 键 / Duplicate JSON key",BAD_NUMBER:"数值格式不正确 / Invalid number",BAD_EDGES:"边界应递增且位于源图范围内 / Increasing in-range edges required",BAD_IMAGE_SIZE:"源图尺寸须为正整数且 ≤ 1,000,000 / Invalid image size",BAD_THRESHOLD:"阈值必须为 0–1 / Threshold must be 0–1",CELL_LIMIT:"超过 300 个单元格 / Cell limit exceeded",NOT_UMI_DICT_100:"不是 code=100 的 Umi-OCR 字典结果 / Expected Umi-OCR code 100 dictionary",TOKEN_LIMIT:"需要 1–250 个文字框 / Expected 1–250 tokens",BAD_TOKEN:"文字框字段或坐标格式错误 / Malformed token",TEXT_LIMIT:"总文字量超过上限 / Total text limit exceeded",BAD_DECISION:"分配无效 / Invalid decision",BAD_NOTE:"备注过长或无效 / Invalid note",REASON_REQUIRED:"请填写处理原因 / Reason required",CELL_CONFIRM:"尚未确认 / Cell not confirmed",BAD_CELL_TEXT:"请填写合法 JSON 字符串（双引号） / Enter a valid quoted JSON string",CELL_NOTE_REQUIRED:"请说明修改或多框处理 / Explain edit or multi-token decision",FINAL_CONFIRM:"还未确认最终复核 / Final confirmation required",TOKENS_PENDING:"仍有待处理文字框 / Tokens still pending"};
+const msg=e=>(errors[e.code]||"操作失败 / Operation failed")+(e.detail?" · "+e.detail:"");
+function el(tag, cls, text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;}
+function setStatus(id,text,kind=""){const x=$(id);x.textContent=text;x.className="status"+(kind?" "+kind:"");}
+function initialMode(){ $("mode").textContent=isSample?"虚构样例 / Fictional":"待核对输入 / Your input"; }
+function resetGate(){ $("finalGate").checked=false;$("download").disabled=true;setStatus("exportStatus","");}
+function dropImage(){
+  imageEpoch++;
+  if(pendingDecode){const pending=pendingDecode;pendingDecode=null;pending.cancel();}
+  if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null;}
+  imageMeta=null;
+}
+function decodeRaster(url){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    const finish=(err,value)=>{
+      if(pendingDecode!==handle)return;
+      pendingDecode=null;img.onload=null;img.onerror=null;
+      if(err)reject(err);else resolve(value);
+    };
+    const handle={cancel:()=>{
+      img.onload=null;img.onerror=null;
+      try{img.src="";}catch{}
+      reject(Object.assign(new Error("IMAGE_DECODE"),{code:"IMAGE_DECODE"}));
+    }};
+    pendingDecode=handle;
+    img.onload=()=>finish(null,{width:img.naturalWidth,height:img.naturalHeight});
+    img.onerror=()=>finish(Object.assign(new Error("IMAGE_DECODE"),{code:"IMAGE_DECODE"}));
+    try{img.src=url;}catch(e){finish(e);}
+  });
+}
+function clearSourceAttestation(){
+  sourceAttestation=null;$("sourceGate").checked=false;
+}
+function modeChanged(){
+  dropImage();$("imageFile").value="";clearModel();
+  setStatus("imageStatus",$("sourceMode").value==="external_compare"?"没有本地图片。须在外部查看实际 OCR 源图。 / No local image; compare the actual OCR source externally.":"尚未加载图片 / No image loaded");
+  setStatus("inputStatus","核对方式已变更，请重新分析。 / Mode changed. Analyze again.","error");
+}
+async function selectImage(file){
+  dropImage();const epoch=imageEpoch;$("sourceMode").value="local_preview";clearModel();
+  if(!file){setStatus("imageStatus","尚未加载图片 / No image loaded");return;}
+  setStatus("imageStatus","在本机读取和解码图片… / Reading and decoding locally…");
+  setStatus("inputStatus","图片已变更。读取完成后请重新分析。 / Image changed; analyze again after loading.");
+  try{
+    if(!Number.isInteger(file.size)||file.size<1||file.size>G.LIMIT.imageBytes)nope("IMAGE_FILE_LIMIT");
+    if(file.type&&!["image/png","image/jpeg"].includes(file.type))nope("IMAGE_FORMAT");
+    const buffer=await file.arrayBuffer();if(epoch!==imageEpoch)return;
+    const info=I.preflight(buffer,file.type||"");
+    if(info.byteLength!==file.size)nope("BAD_IMAGE");
+    const url=URL.createObjectURL(new Blob([buffer],{type:info.mime}));imageUrl=url;
+    const decoded=await decodeRaster(url);if(epoch!==imageEpoch)return;
+    if(decoded.width!==info.width||decoded.height!==info.height)nope("IMAGE_DECODE");
+    let sha256=null,hashStatus="unavailable";
+    try{
+      if(globalThis.crypto?.subtle){
+        const digest=await globalThis.crypto.subtle.digest("SHA-256",buffer);
+        const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
+        if(/^[0-9a-f]{64}$/.test(hex)){sha256=hex;hashStatus="computed";}
+      }
+    }catch{}
+    if(epoch!==imageEpoch)return;
+    const {format,width,height,byteLength}=info;
+    imageMeta=Object.freeze({format,width,height,byteLength,sha256,hashStatus});
+    setStatus("imageStatus",format.toUpperCase()+" · "+width+" × "+height+" px · "+byteLength+" B · "+(sha256?"SHA-256: "+sha256:"此浏览器未能计算 SHA-256 / SHA-256 unavailable")+". 尺寸需与配置匹配，仍需你确认原图身份。 / Match dimensions and confirm actual OCR source.","ok");
+    setStatus("inputStatus","图像已读取，请检查宽高后分析。 / Image loaded; check dimensions and analyze.");
+    refresh();
+  }catch(e){
+    if(epoch!==imageEpoch)return;
+    dropImage();$("imageFile").value="";clearModel();
+    setStatus("imageStatus",msg(e.code?e:Object.assign(new Error("BAD_IMAGE"),{code:"BAD_IMAGE"})),"error");
+    setStatus("inputStatus","图片未加载；请选择有效图片或明确切换外部核对。 / No valid image; select a valid file or explicitly choose external comparison.","error");
+  }
+}
+function clearImage(){
+  dropImage();$("imageFile").value="";clearModel();
+  setStatus("imageStatus","图片已清除 / Image cleared");
+  setStatus("inputStatus","图片已清除，请重新选择核对方式/图片并分析。 / Image cleared. Choose the source mode/image and analyze again.","error");
+}
+function clearFocus(){
+  const sel=$("focusTarget");sel.replaceChildren();
+  const o=el("option","","整页 / Entire page");o.value="";sel.append(o);sel.value="";$("focusZoom").value="page";
+  setStatus("sketchStatus","仅示意图 / Coordinate sketch only");
+}
+function clearModel() {
+  model=null;decisions=[];reviews={};dirty.clear();clearSourceAttestation();$("tokenBody").replaceChildren();$("cells").replaceChildren();$("sketch").replaceChildren();clearFocus();
+  $("sketch").setAttribute("viewBox","0 0 420 174");resetGate();setStatus("tokenStatus","");setStatus("cellStatus","");refresh();
+}
+function invalidate(){isSample=false;initialMode();clearModel();setStatus("inputStatus","输入已变更。请重新分析。 / Input changed. Analyze again.","error");}
+function loadSample() {
+  dropImage();$("imageFile").value="";$("sourceMode").value="";$("showOverlay").checked=true;setStatus("imageStatus","虚构样例不含源图。请选本地图片或明确选择外部核对方式。 / Fictional OCR sample has no embedded image; choose a local image or explicit external comparison mode.");
+  isSample=true;initialMode();$("raw").value=SAMPLE_RAW;$("width").value=String(SAMPLE_CONFIG.width);$("height").value=String(SAMPLE_CONFIG.height);
+  $("rows").value=SAMPLE_CONFIG.rows.join(",");$("cols").value=SAMPLE_CONFIG.cols.join(",");$("threshold").value=String(SAMPLE_CONFIG.threshold);analyze();
+}
+function readConfig(){return {width:G.parseNumber($("width").value,"width"),height:G.parseNumber($("height").value,"height"),
+      rows:G.parseEdges($("rows").value,"rows"),cols:G.parseEdges($("cols").value,"cols"),threshold:G.parseNumber($("threshold").value,"threshold")};}
+function focusOptions(){
+  const sel=$("focusTarget");
+  for(const x of [...model.tokens,...model.cells]){
+    const o=el("option","",x.id+(x.original?" · "+JSON.stringify(x.original.text).slice(0,64):" · Cell"));o.value=x.id;sel.append(o);
+  }
+}
+function focusLocation(id){
+  $("focusTarget").value=id;$("focusZoom").value="selected";drawSketch();
+  $("focusTarget").focus?.();$("sketchCard").scrollIntoView?.({block:"nearest"});
+}
+function analyze(){
+  clearModel();
+  try{
+    const config=G.validateConfig(readConfig());
+    if($("sourceMode").value==="local_preview"){
+      if(!imageMeta||!imageUrl)nope("IMAGE_REQUIRED");
+      if(imageMeta.width!==config.width||imageMeta.height!==config.height)nope("IMAGE_MISMATCH");
+    }
+    model=G.analyze($("raw").value,config);decisions=G.initDecisions(model);
+    focusOptions();drawSketch();renderLedger();renderCells();
+    setStatus("inputStatus","分析完成。请确认源图、处理标记并逐格复核。 / Analysis ready. Confirm source, resolve flags and review each cell.","ok");
+  }catch(e){clearModel();setStatus("inputStatus",msg(e),"error");}
+}
+function sourceContext(){
+  if(!model)return null;
+  const mode=$("sourceMode").value;
+  if(mode==="external_compare"&&!imageMeta&&!imageUrl)return {mode,image:null};
+  if(mode==="local_preview"&&imageMeta&&imageUrl&&imageMeta.width===model.config.width&&imageMeta.height===model.config.height)return {mode,image:imageMeta};
+  return null;
+}
+function sourceConfirmed(){
+  const ctx=sourceContext();
+  return !!ctx&&$("sourceGate").checked&&sourceAttestation?.model===model&&sourceAttestation.mode===ctx.mode&&sourceAttestation.image===ctx.image;
+}
+function refreshSource(){
+  const ctx=sourceContext();
+  $("sourceGate").disabled=!ctx;
+  if(!ctx){clearSourceAttestation();$("sourceGateText").textContent="请先选择有效的核对方式和分析。 / Choose a valid comparison mode and analyze first.";setStatus("sourceStatus","未确认原图 / Source not attested","error");return;}
+  $("sourceGateText").textContent=ctx.mode==="local_preview"?"我已查看图片，确认选取的是 OCR 实际处理的同一张原图，坐标方向一致。尺寸相同或哈希不是身份鉴定。 / I inspected this preview and confirm it is the actual OCR input in the same coordinate orientation; matching size/hash is not proof of identity.":"我在应用外打开了 OCR 实际处理的同一原图，并将对照它进行复核；本应用没有加载/验证图片。 / I have opened the actual OCR source outside the app and will compare against it; no local image is loaded or validated here.";
+  if(!sourceConfirmed()){$("sourceGate").checked=false;setStatus("sourceStatus","必须先确认实际 OCR 原图，再逐格复核。 / Confirm actual OCR source before checking cells.","error");}
+  else setStatus("sourceStatus",ctx.mode==="local_preview"?"已由你确认本地预览源图 / You attested the local preview":"已由你确认外部原图核对；无本地预览 / You attested external comparison; no local preview","ok");
+}
+function state(){return model?G.cellState(model,decisions):null;}
+function readyTokens(s=state()){return !!s&&!s.pending&&!dirty.size;}
+function countConfirmed(s){if(!s)return 0;return s.cells.filter(c=>{try{G.reviewCell(c,reviews[c.id]);return true;}catch{return false;}}).length;}
+function refresh(){
+  refreshSource();
+  const s=state(),count=countConfirmed(s);
+  $("totalTokens").textContent=model?String(model.tokens.length):"0";
+  $("pendingTokens").textContent=s?String(s.pending):"0";$("totalCells").textContent=s?String(s.cells.length):"0";
+  $("reviewedCells").textContent=String(count);
+  const ready=readyTokens(s)&&sourceConfirmed()&&count===s.cells.length;
+  $("finalGate").disabled=!ready;if(!ready)$("finalGate").checked=false;
+  $("download").disabled=!ready||!$("finalGate").checked;
+  if(s){
+    setStatus("tokenStatus",dirty.size?"未应用的决策修改："+dirty.size+"。请应用后继续。 / Unapplied decision edits: "+dirty.size:s.pending?"尚有 "+s.pending+" 个文字框待处理。 / "+s.pending+" unresolved tokens.":"全部文字框已分配或排除。 / All tokens assigned or excluded.",readyTokens(s)?"ok":"error");
+    setStatus("cellStatus",!sourceConfirmed()?"先确认实际 OCR 原图。 / Confirm actual OCR source first.":readyTokens(s)?count+" / "+s.cells.length+" 个单元格已确认 / cells confirmed":"先完成文字框决策，再确认单元格。 / Resolve token decisions first.",ready?"ok":"");
+  }
+}
+function drawSketch(){
+  if(!model)return;
+  const svg=$("sketch"),{width:w,height:h,rows,cols}=model.config;svg.replaceChildren();
+  let selected=model.tokens.find(t=>t.id===$("focusTarget").value)||model.cells.find(c=>c.id===$("focusTarget").value);
+  let selectedBox=selected?(selected.bounds?[selected.bounds.left,selected.bounds.top,selected.bounds.right,selected.bounds.bottom]:selected.box):null;
+  let left=0,top=0,right=w,bottom=h;
+  if(selectedBox&&$("focusZoom").value==="selected"){
+    const [x1,y1,x2,y2]=selectedBox,pad=Math.max(Math.max(x2-x1,y2-y1)*.15,Math.min(w,h)*.025,1);
+    const l=Math.max(0,x1-pad),t=Math.max(0,y1-pad),r=Math.min(w,x2+pad),b=Math.min(h,y2+pad);
+    if(l<r&&t<b){left=l;top=t;right=r;bottom=b;}
+  }
+  svg.setAttribute("viewBox",[left,top,right-left,bottom-top].join(" "));
+  svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  const sw=Math.max(Math.min(right-left,bottom-top)/250,0.05),fs=Math.min((right-left)/43,(bottom-top)/13);
+  const item=(tag,attrs,text,parent=svg)=>{const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;parent.append(n);return n;};
+  const local=!!imageMeta&&!!imageUrl&&sourceContext()?.mode==="local_preview";
+  item("rect",{x:0,y:0,width:w,height:h,fill:"#fff",stroke:"#96b2ae","stroke-width":sw});
+  // Exact encoded pixel extent, decoded dimensions checked before use. No user URL.
+  if(local)item("image",{x:0,y:0,width:w,height:h,href:imageUrl,preserveAspectRatio:"none"});
+  if($("showOverlay").checked){
+    for(const v of cols)item("line",{x1:v,y1:rows[0],x2:v,y2:rows.at(-1),stroke:"#488483","stroke-width":sw,"stroke-dasharray":sw*4+" "+sw*2});
+    for(const v of rows)item("line",{x1:cols[0],y1:v,x2:cols.at(-1),y2:v,stroke:"#488483","stroke-width":sw,"stroke-dasharray":sw*4+" "+sw*2});
+    for(const c of model.cells)item("text",{x:c.box[0]+sw*2,y:c.box[1]+fs,fill:"#49726c","font-size":fs*.75},c.id);
+    for(const t of model.tokens){
+      const color=t.flags.length?"#b96b19":"#006f61",b=t.bounds;
+      const shape=item("polygon",{points:t.original.box.map(p=>p.join(",")).join(" "),fill:color,"fill-opacity":local?.06:.14,stroke:color,"stroke-width":sw});
+      item("title",{},t.id+" "+JSON.stringify(t.original.text),shape);
+      item("text",{x:b.left+sw,y:b.top+fs*.85,fill:color,"font-size":fs,"font-weight":"bold"},t.id);
+    }
+  }
+  if(selectedBox){
+    const [x1,y1,x2,y2]=selectedBox;
+    const highlight=item(selected.original?"polygon":"rect",selected.original?{points:selected.original.box.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#c43fcb","stroke-width":sw*3}:{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:"none",stroke:"#c43fcb","stroke-width":sw*3});
+    item("title",{},selected.id+" selected / 已选中",highlight);
+  }
+  setStatus("sketchStatus",(local?"本地源图 + 坐标 / Local raster + geometry":"仅坐标示意图，无本地图像 / Sketch only, no local image")+(selected?" · "+selected.id+" · ["+selectedBox.join(", ")+"]"+(selectedBox[2]<=0||selectedBox[0]>=w||selectedBox[3]<=0||selectedBox[1]>=h?" · 完全在图外 / fully off-page":""):" · 整页 / Entire page"),local?"ok":"");
+}
+function renderLedger(){
+  const body=$("tokenBody");body.replaceChildren();
+  model.tokens.forEach((t,i)=>{
+    const tr=el("tr",t.flags.length?"flagged":"");tr.id="token-"+t.id;
+    const id=el("td");id.append(el("strong","",t.id),el("div","mono",String(t.original.score)));const locate=el("button","locate","定位 / Locate");locate.type="button";locate.id="locate-"+t.id;locate.setAttribute("aria-label",t.id+" 定位 / Locate token");locate.addEventListener("click",()=>focusLocation(t.id));id.append(locate);
+    const text=el("td","mono",JSON.stringify(t.original.text));if(Object.hasOwn(t.original,"end"))text.append(el("div","muted tiny","end: "+JSON.stringify(t.original.end)));
+    const coords=el("td","mono",JSON.stringify(t.original.box));coords.append(el("div","muted tiny","候选 / Candidate: "+(t.candidate||"—")));
+    const flags=el("td");for(const f of t.flags)flags.append(el("span","chip",flagText[f]));if(!t.flags.length)flags.append(el("span","ok","✓ 清晰 / Clear"));
+    const decision=el("td","decision"),select=el("select");select.id="decision-"+t.id;select.setAttribute("aria-label",t.id+" 分配 / assignment");
+    const option=(value,title)=>{const o=el("option","",title);o.value=value;select.append(o);};
+    option("pending","待处理 / Pending");
+    if(!t.flags.length&&t.candidate)option("auto","自动 / Auto → "+t.candidate);
+    for(const c of model.cells)option("assign:"+c.id,"人工 / Assign → "+c.id);
+    option("exclude","排除 / Exclude");
+    const showMode=d=>d.mode==="assign"?"assign:"+d.cell:d.mode;
+    select.value=showMode(decisions[i]);
+    const note=el("textarea");note.id="reason-"+t.id;note.rows=1;note.maxLength=G.LIMIT.note;note.placeholder="人工决定原因 / Reason";note.setAttribute("aria-label",t.id+" 决策原因 / reason");note.value=decisions[i].reason;
+    const btn=el("button","","应用 / Apply");btn.type="button";btn.id="apply-"+t.id;
+    const status=el("div","status muted",decisions[i].mode==="auto"?"已自动定位 / Auto placed":"");status.id="decisionStatus-"+t.id;status.setAttribute("role","status");
+    const changed=()=>{
+      dirty.add(i);resetGate();status.textContent="未应用 / Not yet applied";status.className="status error";refresh();
+    };
+    select.addEventListener("change",changed);note.addEventListener("input",changed);
+    btn.addEventListener("click",()=>{
+      try{
+        const mode=select.value.startsWith("assign:")?"assign":select.value;
+        const cell=mode==="assign"?select.value.slice(7):mode==="auto"?t.candidate:null;
+        const d=G.normalizeDecision(model,i,{mode,cell,reason:note.value});
+        const changed=JSON.stringify(d)!==JSON.stringify(decisions[i]);decisions[i]=d;dirty.delete(i);
+        note.value=d.reason;select.value=showMode(d);
+        status.textContent=d.mode==="pending"?"仍待处理 / Pending":d.mode==="exclude"?"已排除 / Excluded":"已分配 / Assigned "+d.cell;
+        status.className="status "+(d.mode==="pending"?"error":"ok");
+        if(changed){resetGate();renderCells();}else{refresh();}
+      }catch(e){dirty.add(i);resetGate();status.className="status error";status.textContent=msg(e);refresh();}
+    });
+    const bar=el("div","bar");bar.append(btn,status);decision.append(select,note,bar);tr.append(id,text,coords,flags,decision);body.append(tr);
+  });
+}
+function renderCells(){
+  const s=state(),wrap=$("cells");wrap.replaceChildren();reviews={};resetGate();
+  if(!s){refresh();return;}
+  wrap.style.gridTemplateColumns="repeat("+(model.config.cols.length-1)+",minmax(180px,1fr))";
+  for(const cell of s.cells){
+    const rv=reviews[cell.id]={jsonText:cell.suggested===null?"":JSON.stringify(cell.suggested),note:"",confirmed:false};
+    const article=el("article","cell"+(cell.flags.length?" warning":""));article.id="cell-"+cell.id;
+    const head=el("div","cellHead");head.append(el("h3","",cell.id),el("span","tiny muted",cell.tokenIds.length+" 框 / tokens"));const locate=el("button","","定位 / Locate");locate.type="button";locate.id="locate-"+cell.id;locate.setAttribute("aria-label",cell.id+" 定位 / Locate cell");locate.addEventListener("click",()=>focusLocation(cell.id));head.append(locate);
+    const info=el("div","cellInfo",cell.tokenIds.join(", ")||"—");if(cell.flags.length)info.append(el("div","error tiny",cell.flags.map(f=>flagText[f]).join(" · ")));
+    const label=el("label");label.htmlFor="text-"+cell.id;label.append(el("span","","复核值 / Reviewed value"));
+    const text=el("textarea");text.id=label.htmlFor;text.value=rv.jsonText;text.rows=2;text.spellcheck=false;text.maxLength=G.LIMIT.text*6+2;text.placeholder='"逐字核对 / Verified text"';
+    const nlabel=el("label");nlabel.htmlFor="note-"+cell.id;nlabel.append(el("span","","备注 / Review note"));
+    const note=el("textarea");note.id=nlabel.htmlFor;note.rows=1;note.maxLength=G.LIMIT.note;note.placeholder="改字或多框须填 / Required for edits";
+    const checkLabel=el("label","check"),check=el("input");check.type="checkbox";check.id="confirm-"+cell.id;checkLabel.append(check,el("span","","已逐字核对原图 / Cell compared to source"));
+    const stat=el("div","status muted","未确认 / Not verified");stat.setAttribute("role","status");stat.id="reviewStatus-"+cell.id;
+    const edit=()=>{rv.jsonText=text.value;rv.note=note.value;rv.confirmed=false;check.checked=false;article.classList.remove("confirmed");stat.textContent="修改后需再确认 / Reconfirm after edit";stat.className="status muted";resetGate();refresh();};
+    text.addEventListener("input",edit);note.addEventListener("input",edit);
+    check.addEventListener("change",()=>{resetGate();rv.confirmed=check.checked;article.classList.remove("confirmed");
+      if(check.checked){
+        try{
+          if(!readyTokens())nope("TOKENS_PENDING");
+          if(!sourceConfirmed())nope("SOURCE_CONFIRM");
+          G.reviewCell(cell,rv);article.classList.add("confirmed");stat.textContent="已确认 / Verified";stat.className="status ok";
+        }catch(e){rv.confirmed=false;check.checked=false;stat.textContent=msg(e);stat.className="status error";}
+      }else{stat.textContent="未确认 / Not verified";stat.className="status muted";}
+      refresh();
+    });
+    article.append(head,info,label,text,nlabel,note,checkLabel,stat);wrap.append(article);
+  }
+  refresh();
+}
+function download(){
+  try{
+    if(dirty.size)throw Object.assign(new Error("TOKENS_PENDING"),{code:"TOKENS_PENDING"});
+    if(!model || $("raw").value!==model.rawInput || JSON.stringify(G.validateConfig(readConfig()))!==JSON.stringify(model.config)) throw Object.assign(new Error("INPUT_CHANGED"),{code:"INPUT_CHANGED"});
+    if(!sourceConfirmed())nope("SOURCE_CONFIRM");
+    const {mode,image}=sourceContext();
+    const reviewed=G.exportReview(model,decisions,reviews,$("finalGate").checked,{mode,image,attested:true});
+    const blob=new Blob([JSON.stringify(reviewed,null,2)+"\n"],{type:"application/json;charset=utf-8"});
+    const href=URL.createObjectURL(blob), a=el("a");a.href=href;a.download="gridproof-reviewed.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);
+    setStatus("exportStatus","复核文件已交给浏览器下载。请在下载目录确认。 / Reviewed file sent to browser download. Check your downloads.","ok");
+  }catch(e){resetGate();setStatus("exportStatus",msg(e),"error");}
+}
+for(const id of fields)$(id).addEventListener("input",invalidate);
+$("sourceMode").addEventListener("change",modeChanged);
+$("imageFile").addEventListener("change",()=>selectImage($("imageFile").files?.[0]||null));
+$("clearImage").addEventListener("click",clearImage);
+$("sourceGate").addEventListener("change",()=>{
+  const ctx=sourceContext();
+  sourceAttestation=ctx&&$("sourceGate").checked?{model,...ctx}:null;
+  if(model)renderCells();else refresh();
+});
+$("focusTarget").addEventListener("change",drawSketch);
+$("focusZoom").addEventListener("change",drawSketch);
+$("showOverlay").addEventListener("change",drawSketch);
+globalThis.addEventListener?.("pagehide",()=>{dropImage();$("imageFile").value="";clearModel();setStatus("imageStatus","页面暂停：本地图像已释放。 / Page hidden: local image released.");});
+$("sample").addEventListener("click",loadSample);$("analyze").addEventListener("click",analyze);
+$("finalGate").addEventListener("change",refresh);$("download").addEventListener("click",download);
+loadSample();
+})();
+
+</script>
+</body>
+</html>
