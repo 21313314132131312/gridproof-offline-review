@@ -23,7 +23,7 @@ main{max-width:1200px;margin:auto;padding:20px 18px 56px;display:grid;gap:17px}.
  <section class="panel" aria-labelledby="inputHead">
   <h2 id="inputHead"><span class="number">01</span>输入与坐标 / Input &amp; geometry</h2>
   <p class="sub">仅接受 Umi-OCR 图片接口 code=100、data 为字典数组的 JSON。粘贴数据；不要使用纯文本或 PDF 接口结果。 / Paste successful Umi-OCR image dictionary JSON, not text-only or PDF responses.</p>
-  <p class="alert">隐私提示：只使用虚构或已获授权并脱敏的资料，避免粘贴个人、客户或其他机密数据。导出含完整原始 OCR JSON、文字、备注和修改结果；保存至获授权位置，分享前检查与脱敏，勿上传到公开 Issue。 / Privacy: use fictional or authorized de-identified data only. Exports include complete original OCR JSON, text, notes and edits. Save only in an authorized location, check and redact before sharing, and never attach private exports to public issues.</p>
+  <p class="alert">隐私提示：只使用虚构或已获授权并脱敏的资料，避免粘贴个人、客户或其他机密数据。完整复核导出含完整原始 OCR JSON、文字、备注和修改结果；保存至获授权位置，分享前检查与脱敏，勿上传到公开 Issue。 / Privacy: use fictional or authorized de-identified data only. Full review exports include complete original OCR JSON, text, notes and edits. Save only in an authorized location, check and redact before sharing, and never attach private exports to public issues.</p>
   <div class="layout">
    <div><label for="raw"><span>原始 JSON / Raw JSON</span></label><textarea id="raw" rows="12" spellcheck="false" maxlength="2000000" placeholder='{"code":100,"data":[...]}'></textarea></div>
    <div>
@@ -77,10 +77,14 @@ main{max-width:1200px;margin:auto;padding:20px 18px 56px;display:grid;gap:17px}.
  </section>
  <section class="panel">
   <h2><span class="number">05</span>确认与保存 / Confirm &amp; save</h2>
-  <p class="alert">隐私提示：只使用虚构或已获授权并脱敏的资料，避免粘贴个人、客户或其他机密数据。导出含完整原始 OCR JSON、文字、备注和修改结果；保存至获授权位置，分享前检查与脱敏，勿上传到公开 Issue。 / Privacy: use fictional or authorized de-identified data only. Exports include complete original OCR JSON, text, notes and edits. Save only in an authorized location, check and redact before sharing, and never attach private exports to public issues.</p>
+  <p class="alert">隐私提示：只使用虚构或已获授权并脱敏的资料，避免粘贴个人、客户或其他机密数据。完整复核导出含完整原始 OCR JSON、文字、备注和修改结果；保存至获授权位置，分享前检查与脱敏，勿上传到公开 Issue。 / Privacy: use fictional or authorized de-identified data only. Full review exports include complete original OCR JSON, text, notes and edits. Save only in an authorized location, check and redact before sharing, and never attach private exports to public issues.</p>
   <div class="exportArea"><label class="check"><input id="finalGate" type="checkbox" disabled><span>我已通过所选核对方式对照 OCR 实际原图核对每个单元格及文字框处理结果（包括无标记高分文字），确认没有未处理条目。 / I compared the actual OCR source via the chosen mode with every cell and token decision (including unflagged high-score text) and confirm no unresolved items remain.</span></label><button id="download" class="primary" type="button" disabled>保存复核 JSON / Save reviewed JSON</button></div>
   <p class="alert">JSON 导出保留核对方式和所选图片尺寸、格式、字节数与可用时的 SHA-256（不是身份鉴定），不会包含所选文件名或图像字节。保留原始输入、各决策、备注和逐格字符串。为保留前导零、换行及公式样式文本，不直接导出 CSV/Excel；不要把不可信字段直接当作电子表格公式。 / Source mode and selected image metadata/hash if available, no selected filename or image bytes. Exact strings and provenance in JSON only; no CSV/Excel coercion. Treat all values as text.</p>
   <p id="exportStatus" class="status" role="status" aria-live="polite"></p>
+  <h3>进度统计（仅计数） / Progress summary (counts only)</h3>
+  <p class="sub">分析后即可保存进度计数，无需最终确认。仅记录文字框处理状态及已确认格数，不含原文、备注、单格标识、坐标或文件元数据。尚未应用的文字框决策须先应用。计数本身也可能敏感，请在分享前检查；不是匿名化、准确率证明或完整复核记录。 / Save aggregate progress after analysis, without final confirmation. Counts only: no text, notes, cell identifiers, coordinates or file metadata. Apply pending decision edits first. Counts themselves may be sensitive: review before sharing. Not anonymization, accuracy proof or a full review record.</p>
+  <button id="downloadProgress" type="button" disabled>保存进度统计 JSON / Save progress counts JSON</button>
+  <p id="progressStatus" class="status" role="status" aria-live="polite"></p>
  </section>
  <footer>单文件、本地运行。不联网、不上传，应用不持久化输入（浏览器仍可能记录下载或历史）。 / One local file. No network, uploads, or persistent app storage; browser history/downloads may still persist. <br>独立实验原型，不隶属 Umi-OCR。 / Independent experimental companion, not affiliated with Umi-OCR.</footer>
 </main>
@@ -274,6 +278,33 @@ main{max-width:1200px;margin:auto;padding:20px 18px 56px;display:grid;gap:17px}.
        !((hashStatus==="computed"&&typeof sha256==="string"&&/^[0-9a-f]{64}$/.test(sha256))||(hashStatus==="unavailable"&&sha256===null))) fail("BAD_IMAGE_META");
     return {mode:"local_preview",humanAttested:true,image:{format,width,height,byteLength,sha256,hashStatus}};
   }
+  // Fixed schema: aggregate counts only, never serialize model, decisions or reviews.
+  function exportProgress(model, decisions, reviews) {
+    const state=cellState(model,decisions);
+    if(!obj(reviews))fail("BAD_REVIEWS");
+    let confirmed=0;
+    for(const cell of state.cells){
+      const rv=own(reviews,cell.id)?reviews[cell.id]:null;
+      if(rv?.confirmed===true){
+        if(state.pending)fail("TOKENS_PENDING");
+        reviewCell(cell,rv);
+        confirmed++;
+      }
+    }
+    return {
+      schema:"gridproof-progress-v1",
+      status:"progress_only",
+      tokens:{
+        total:model.tokens.length,
+        flagged:model.tokens.filter(t=>t.flags.length>0).length,
+        pending:state.pending,
+        auto:state.normalized.filter(d=>d.mode==="auto").length,
+        assigned:state.normalized.filter(d=>d.mode==="assign").length,
+        excluded:state.normalized.filter(d=>d.mode==="exclude").length
+      },
+      cells:{total:state.cells.length,confirmed}
+    };
+  }
   function exportReview(model, decisions, reviews, gate, comparison) {
     if(gate!==true)fail("FINAL_CONFIRM");
     const state=cellState(model,decisions);
@@ -291,7 +322,7 @@ main{max-width:1200px;margin:auto;padding:20px 18px 56px;display:grid;gap:17px}.
       table: Array.from({length:model.config.rows.length-1},(_,r)=>cells.filter(c=>c.row===r+1).map(c=>c.text))
     };
   }
-  return Object.freeze({LIMIT,strictJson,parseNumber,parseEdges,validateConfig,analyze,initDecisions,normalizeDecision,cellState,reviewCell,validateImageSize,validateComparison,exportReview});
+  return Object.freeze({LIMIT,strictJson,parseNumber,parseEdges,validateConfig,analyze,initDecisions,normalizeDecision,cellState,reviewCell,validateImageSize,validateComparison,exportReview,exportProgress});
 });
 
 /* GridProof v0.2 local raster preflight. No raster/parser library, network or storage. */
@@ -533,6 +564,8 @@ function refresh(){
   const ready=readyTokens(s)&&sourceConfirmed()&&count===s.cells.length;
   $("finalGate").disabled=!ready;if(!ready)$("finalGate").checked=false;
   $("download").disabled=!ready||!$("finalGate").checked;
+  $("downloadProgress").disabled=!s||dirty.size>0;
+  setStatus("progressStatus","");
   if(s){
     setStatus("tokenStatus",dirty.size?"未应用的决策修改："+dirty.size+"。请应用后继续。 / Unapplied decision edits: "+dirty.size:s.pending?"尚有 "+s.pending+" 个文字框待处理。 / "+s.pending+" unresolved tokens.":"全部文字框已分配或排除。 / All tokens assigned or excluded.",readyTokens(s)?"ok":"error");
     setStatus("cellStatus",!sourceConfirmed()?"先确认实际 OCR 原图。 / Confirm actual OCR source first.":readyTokens(s)?count+" / "+s.cells.length+" 个单元格已确认 / cells confirmed":"先完成文字框决策，再确认单元格。 / Resolve token decisions first.",ready?"ok":"");
@@ -644,6 +677,17 @@ function renderCells(){
   }
   refresh();
 }
+function downloadProgress(){
+  try{
+    if(dirty.size)nope("TOKENS_PENDING");
+    if(!model || $("raw").value!==model.rawInput || JSON.stringify(G.validateConfig(readConfig()))!==JSON.stringify(model.config))nope("INPUT_CHANGED");
+    const progress=G.exportProgress(model,decisions,reviews);
+    if(progress.cells.confirmed>0&&!sourceConfirmed())nope("SOURCE_CONFIRM");
+    const blob=new Blob([JSON.stringify(progress,null,2)+"\n"],{type:"application/json;charset=utf-8"});
+    const href=URL.createObjectURL(blob), a=el("a");a.href=href;a.download="gridproof-progress.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),3000);
+    setStatus("progressStatus","进度统计已交给浏览器下载。分享前检查计数。 / Progress counts sent to browser download. Review counts before sharing.","ok");
+  }catch(e){setStatus("progressStatus",msg(e),"error");}
+}
 function download(){
   try{
     if(dirty.size)throw Object.assign(new Error("TOKENS_PENDING"),{code:"TOKENS_PENDING"});
@@ -671,6 +715,7 @@ $("showOverlay").addEventListener("change",drawSketch);
 globalThis.addEventListener?.("pagehide",()=>{dropImage();$("imageFile").value="";clearModel();setStatus("imageStatus","页面暂停：本地图像已释放。 / Page hidden: local image released.");});
 $("sample").addEventListener("click",loadSample);$("analyze").addEventListener("click",analyze);
 $("finalGate").addEventListener("change",refresh);$("download").addEventListener("click",download);
+$("downloadProgress").addEventListener("click",downloadProgress);
 loadSample();
 })();
 
