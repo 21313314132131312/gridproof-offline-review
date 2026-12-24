@@ -1,6 +1,15 @@
-# GridProof | 格证 OCR 表格复核
+# GridProof — Review OCR table cells against the source image, offline / 格证：逐格核对 OCR 表格
 
-A local single-page reviewer for OCR text boxes in a manually defined table. It does not run OCR. Import a compatible successful OCR JSON, define row/column edges, inspect the source image and boxes, resolve ambiguous assignments, verify each cell, and export reviewed JSON.
+**Check the table, not just the OCR confidence score.** Review compatible OCR JSON against the actual source image, resolve ambiguous text boxes, confirm cells manually, and export reviewed JSON or an optional counts-only progress summary. Runs as one local HTML file; no upload. It does not perform OCR or infer missing values.
+
+**Try a fictional source image:** [View the synthetic table](./example/actual-ocr-source.png) and [download the reviewer](./index.html) using Download raw file. The example folder includes an adapted actual Tesseract JSON and the expected table for comparison. The source-image check remains manual; high-confidence OCR may still be wrong.
+
+| Need | GridProof output |
+| --- | --- |
+| Review a source table | Flagged tokens, manual assignments and cell confirmation |
+| Preserve full review detail | Reviewed JSON with original input, notes and changes (sensitive) |
+| Share progress with less detail | Separate aggregate counts only; counts may still be sensitive |
+
 
 **Privacy:** Only use fictional or authorized de-identified material. The full review export includes complete original OCR JSON, literal text, decisions, notes, edits and selected image metadata/hash (not image bytes or selected filename). Save only in an authorized location and review/redact before sharing. Do not attach private exports to public Issues. The app makes no network requests or uploads; browser history/downloads may persist.
 
